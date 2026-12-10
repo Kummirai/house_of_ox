@@ -1,0 +1,1 @@
+Expo Router-based React Native customer-facing food delivery app providing restaurant browsing, cart management, ordering, and live order tracking.

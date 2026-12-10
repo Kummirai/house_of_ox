@@ -1,0 +1,1 @@
+Next.js 16 App Router with TypeScript; Better-Auth (`@better-auth/mongo-adapter`) for authentication and sessions; native `mongodb` driver for direct DB access; Tailwind CSS v4 + PostCSS for styling.

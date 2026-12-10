@@ -1,0 +1,1 @@
+Expo + React Native across all three mobile children; Next.js App Router backend; Better-Auth for cross-app authentication; MongoDB as the shared database; Socket.io for live order/rider updates; Stripe for payments; Mapbox/Google Maps for navigation.

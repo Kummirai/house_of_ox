@@ -1,0 +1,1 @@
+Top-level project orchestrating three Expo mobile apps and a Next.js backend that together form the Kapuka food delivery platform with Better-Auth, MongoDB, Stripe, and Socket.io.

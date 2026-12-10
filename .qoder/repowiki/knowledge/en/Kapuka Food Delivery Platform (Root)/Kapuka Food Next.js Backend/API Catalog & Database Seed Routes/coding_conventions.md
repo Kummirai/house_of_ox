@@ -1,0 +1,3 @@
+- Route handlers wrap their logic in try/catch and return `NextResponse.json({ error: ... }, { status: 500 })` on failure.
+- Data access is delegated to functions imported from `@/lib/models/*` rather than issuing raw database queries inside the route file.
+- Query parameters are read via `new URL(req.url).searchParams.get(...)` and defaulted to `undefined` when absent.

@@ -1,0 +1,1 @@
+Expo Router-based React Native driver app for the Kapuka food delivery platform, providing order management, earnings tracking, live Mapbox navigation, and Better-Auth session handling.

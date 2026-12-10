@@ -1,0 +1,1 @@
+Next.js App Router API routes that expose the restaurant menu and categories catalogs, plus a POST seed endpoint that populates MongoDB with sample categories, restaurants, and menu items.

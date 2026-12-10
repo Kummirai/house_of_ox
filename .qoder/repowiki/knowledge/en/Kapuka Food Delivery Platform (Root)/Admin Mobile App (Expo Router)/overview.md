@@ -1,0 +1,1 @@
+React Native admin dashboard built with Expo Router, providing authenticated tab-based navigation for orders, restaurants, riders, users, analytics and settings.

@@ -1,0 +1,2 @@
+- Mobile apps are built with Expo Router and share Zustand for local state, while the backend centralizes Better-Auth session handling consumed by all three clients.
+- Real-time order lifecycle (pending → confirmed → preparing → ready → pickup → enroute → delivered) is broadcast over the shared Socket.io endpoint configured via `*_SOCKET_URL` env vars.

@@ -1,0 +1,1 @@
+Expo SDK ~57 with expo-router (~57), React 19 / React Native 0.86, TypeScript ~6, AsyncStorage for cookie persistence, and @expo/ui for UI primitives.

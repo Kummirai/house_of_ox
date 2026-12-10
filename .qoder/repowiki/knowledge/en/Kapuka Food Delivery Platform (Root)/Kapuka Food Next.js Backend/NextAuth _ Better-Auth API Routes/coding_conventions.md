@@ -1,0 +1,3 @@
+- Route handlers obtain the Better-Auth instance lazily via `await getAuth()` from `@/lib/auth` rather than importing a pre-configured client.
+- Error responses are returned as JSON via `NextResponse.json` with an explicit status code instead of throwing.
+- Custom registration input is validated against a local `VALID_ROLES` constant before delegating to `auth.api.signUpEmail`.

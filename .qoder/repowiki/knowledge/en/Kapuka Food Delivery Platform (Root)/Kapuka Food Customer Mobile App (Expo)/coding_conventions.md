@@ -1,0 +1,5 @@
+- Navigation is defined declaratively in layout files via `Stack.Screen` / `Tabs.Screen` entries rather than imperative navigation calls.
+- Cross-cutting state (cart, cookies) is persisted to `AsyncStorage` using string keys prefixed with `@kapuka_` (`@kapuka_cart`, `@kapuka_customer_cookies`).
+- Network requests are funneled through the typed `api.{get,post,put,patch,delete}` helpers in `src/services/api.ts`, which automatically attach cookies and CSRF tokens.
+- Component props and API payloads are modeled as exported TypeScript interfaces in `src/types/index.ts` and imported via the `@/` path alias.
+- Theme values (colors, gradients) are centralized in `src/theme/` and consumed by components instead of hard-coded literals.

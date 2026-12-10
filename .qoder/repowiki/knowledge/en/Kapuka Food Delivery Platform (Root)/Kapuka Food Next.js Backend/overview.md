@@ -1,0 +1,1 @@
+Next.js App Router backend that wires Better-Auth, MongoDB, and domain API routes under a shared auth/session and database connection layer.

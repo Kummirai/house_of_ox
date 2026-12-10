@@ -1,0 +1,88 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en-US
+branch: Q0DeR-MaG1C-BrAnCh-Fo2-NoN-GiT-Or-No-C0MmIt
+nodes_managed: true
+exported_at: "2026-12-09T13:46:47Z"
+modules:
+    "":
+        dir_name: Kapuka Food Delivery Platform (Root)
+        title: Kapuka Food Delivery Platform (Root)
+        scope:
+            - kapuka_food.md
+        source_files: []
+        children:
+            - admin_app
+            - backend
+            - customer_app
+            - driver_app
+        depends_on: []
+        related_to: []
+    admin_app:
+        dir_name: Admin Mobile App (Expo Router)
+        title: Admin Mobile App (Expo Router)
+        scope:
+            - admin/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/api_auth
+    backend:
+        dir_name: Kapuka Food Next.js Backend
+        title: Kapuka Food Next.js Backend
+        scope:
+            - backend/
+        source_files: []
+        children:
+            - backend/api_auth
+            - backend/api_catalog_seed
+        depends_on: []
+        related_to: []
+    backend/api_auth:
+        dir_name: NextAuth _ Better-Auth API Routes
+        title: NextAuth / Better-Auth API Routes
+        scope:
+            - backend/app/api/auth/[...all]/route.ts
+            - backend/app/api/auth/register-role/route.ts
+            - backend/app/api/auth/session/route.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: admin_app
+            - path: customer_app
+            - path: driver_app
+    backend/api_catalog_seed:
+        dir_name: API Catalog & Database Seed Routes
+        title: API Catalog & Database Seed Routes
+        scope:
+            - backend/app/api/menu/route.ts
+            - backend/app/api/categories/route.ts
+            - backend/app/api/seed/route.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: customer_app
+    customer_app:
+        dir_name: Kapuka Food Customer Mobile App (Expo)
+        title: Kapuka Food Customer Mobile App (Expo)
+        scope:
+            - customer/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/api_auth
+            - path: backend/api_catalog_seed
+    driver_app:
+        dir_name: Kapuka Driver Mobile App (Expo_React Native)
+        title: Kapuka Driver Mobile App (Expo/React Native)
+        scope:
+            - driver/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/api_auth

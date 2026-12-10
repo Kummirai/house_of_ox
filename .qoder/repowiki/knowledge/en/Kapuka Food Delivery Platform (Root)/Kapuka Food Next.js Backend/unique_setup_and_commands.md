@@ -1,0 +1,1 @@
+Run with `npm run dev` / `npm run build` / `npm run start` (Next.js scripts); seed sample data via the `POST /api/seed` endpoint or the standalone `scripts/seed.ts` script.

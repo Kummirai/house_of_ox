@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: ""
+title: Kapuka Food Delivery Platform (Root)
+scope:
+    - kapuka_food.md
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/api_catalog_seed
+title: API Catalog & Database Seed Routes
+scope:
+    - backend/app/api/menu/route.ts
+    - backend/app/api/categories/route.ts
+    - backend/app/api/seed/route.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: customer_app

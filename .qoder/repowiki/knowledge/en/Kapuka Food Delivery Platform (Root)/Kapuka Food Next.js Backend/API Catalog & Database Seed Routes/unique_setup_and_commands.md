@@ -1,0 +1,1 @@
+The seed data is populated by calling `POST /api/seed` against the running backend; it inserts into the `categories`, `restaurants`, and `menuItems` collections.

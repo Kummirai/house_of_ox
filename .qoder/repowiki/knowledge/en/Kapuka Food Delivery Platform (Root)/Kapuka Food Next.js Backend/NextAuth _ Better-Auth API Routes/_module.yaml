@@ -1,0 +1,13 @@
+schema_version: 1
+module_path: backend/api_auth
+title: NextAuth / Better-Auth API Routes
+scope:
+    - backend/app/api/auth/[...all]/route.ts
+    - backend/app/api/auth/register-role/route.ts
+    - backend/app/api/auth/session/route.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: admin_app
+    - path: customer_app
+    - path: driver_app

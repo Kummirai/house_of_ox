@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: customer_app
+title: Kapuka Food Customer Mobile App (Expo)
+scope:
+    - customer/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/api_auth
+    - path: backend/api_catalog_seed

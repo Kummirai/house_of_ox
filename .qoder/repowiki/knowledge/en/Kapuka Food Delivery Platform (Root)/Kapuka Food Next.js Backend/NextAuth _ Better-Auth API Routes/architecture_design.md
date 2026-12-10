@@ -1,0 +1,6 @@
+Three Next.js Route Handlers under `app/api/auth/` form the public auth surface:
+- `[...all]/route.ts` is a catch-all route that delegates every HTTP verb to Better-Auth via `toNextJsHandler(await getAuth())`, forwarding all standard auth flows (sign in, sign out, password reset, etc.) through the shared `@/lib/auth` singleton.
+- `register-role/route.ts` implements a custom `POST` that validates `name`, `email`, `password`, and a role against a local `VALID_ROLES` whitelist (`customer | driver | admin`) before calling `auth.api.signUpEmail` and returning `{ user, token }`; it maps errors containing 'already' to 409 and others to 400.
+- `session/route.ts` exposes a `GET` that calls `auth.api.getSession({ headers: req.headers })` and returns `{ user, session }` or a 401 with nulls on missing session or any exception.
+
+Dependency direction is one-way: these routes depend only on `@/lib/auth` for the Better-Auth instance and on `better-auth/next-js` for the handler adapter; they do not import other app modules beyond Next.js primitives (`NextRequest`, `NextResponse`).

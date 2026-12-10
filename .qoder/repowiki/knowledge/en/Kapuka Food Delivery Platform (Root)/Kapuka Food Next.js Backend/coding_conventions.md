@@ -1,0 +1,3 @@
+- Route handlers in `app/api/**/route.ts` obtain the database through `connectToDatabase()` from `@/lib/mongodb` instead of creating new clients.
+- Authentication is accessed via the lazy `getAuth()` singleton from `@/lib/auth`, never by re-instantiating `betterAuth`.
+- Domain schemas are declared as TypeScript files under `lib/models/` and imported by both API routes and seed scripts.

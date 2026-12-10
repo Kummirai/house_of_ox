@@ -1,0 +1,1 @@
+Environment configuration lives in the root `kapuka_food.md` under `Environment Variables`; each child sets its own `.env.local` using the documented `NEXT_PUBLIC_*` and `EXPO_PUBLIC_*` prefixes for API URL, Socket URL, Stripe publishable key, and map tokens.

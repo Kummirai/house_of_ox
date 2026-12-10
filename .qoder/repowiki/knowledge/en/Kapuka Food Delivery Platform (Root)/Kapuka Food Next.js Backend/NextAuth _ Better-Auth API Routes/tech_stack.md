@@ -1,0 +1,1 @@
+Better-Auth with the `better-auth/next-js` adapter (`toNextJsHandler`) wired into Next.js App Router Route Handlers.

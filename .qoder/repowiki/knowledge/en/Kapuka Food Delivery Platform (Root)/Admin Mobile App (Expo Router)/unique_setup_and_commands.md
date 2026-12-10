@@ -1,0 +1,1 @@
+Backend must be reachable at `http://192.168.0.2:3000` (hard-coded in `src/services/api.ts`); change `API_BASE_URL` to point at your server. Run with `npm start` / `npm run android` / `npm run ios` / `npm run web` as defined in `package.json` scripts. A `scripts/reset-project.js` helper is available via `npm run reset-project`.

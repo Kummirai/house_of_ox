@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: admin_app
+title: Admin Mobile App (Expo Router)
+scope:
+    - admin/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/api_auth

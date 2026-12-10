@@ -1,0 +1,5 @@
+- Route pages live under `src/app` following Expo Router conventions, with tab screens grouped in `src/app/(tabs)/` and dynamic routes using bracket syntax like `order/[id].tsx`.
+- HTTP requests go through the centralized `api` object in `src/services/api.ts`, which automatically attaches persisted cookies, CSRF token, and `Origin` header rather than calling `fetch` directly.
+- Authentication state is consumed via the `useAuth()` hook from `src/context/AuthContext.tsx`; components never call `authService` directly.
+- Backend responses are handled as `{ data, error }` tuples returned by service functions, and callers check `res.data` before proceeding.
+- Driver-only access is enforced by checking `user.role === 'driver'` inside the auth context's `signIn`/`signUp` flows.

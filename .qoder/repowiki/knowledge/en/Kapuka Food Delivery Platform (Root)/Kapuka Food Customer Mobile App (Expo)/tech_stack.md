@@ -1,0 +1,1 @@
+Expo SDK 57 + expo-router (file-based routing) + React Navigation bottom tabs; React Native 0.86 / React 19.2; AsyncStorage for cookies & cart persistence; @rnmapbox/maps for location mapping; EAS Build profile `production` for Android builds.

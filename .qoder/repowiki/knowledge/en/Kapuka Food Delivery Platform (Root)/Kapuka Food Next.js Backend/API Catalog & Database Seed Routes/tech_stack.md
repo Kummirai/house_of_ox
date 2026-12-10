@@ -1,0 +1,1 @@
+Next.js App Router server routes using `next/server`; MongoDB via `mongodb` driver's `ObjectId` and a shared `connectToDatabase` helper.

@@ -1,0 +1,1 @@
+`npm start` / `npx expo start` launches the dev server; `npm run android` / `ios` / `web` target each platform; `npm run build:production` runs `npx eas-cli@latest build --profile production --platform android`; `API_BASE_URL` in `src/services/api.ts` defaults to a local machine IP (`http://192.168.0.2:3000`) and must be updated to point at the running backend.

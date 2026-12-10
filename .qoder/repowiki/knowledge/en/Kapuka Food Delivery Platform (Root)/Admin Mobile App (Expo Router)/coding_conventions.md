@@ -1,0 +1,5 @@
+- API calls go through the shared `api` object (`api.get/post/put/patch/delete`) rather than direct `fetch`, so cookies and CSRF headers are applied uniformly.
+- Service-layer functions return a `{ data?, error? }` tuple instead of throwing, and callers branch on `data` vs `error`.
+- Authentication state is consumed exclusively via the `useAuth()` hook from `src/context/AuthContext.tsx`, never read directly from context.
+- Route groups use Expo Router conventions: `(tabs)/` for the tab shell, `auth/`, `order/`, `restaurant/`, `menu-item/` folders, and `[id].tsx` for dynamic segments.
+- Cross-cutting concerns (theme colors, global CSS) are imported from `@/theme/colors` and `@/global.css` rather than hard-coded literals inside screens.

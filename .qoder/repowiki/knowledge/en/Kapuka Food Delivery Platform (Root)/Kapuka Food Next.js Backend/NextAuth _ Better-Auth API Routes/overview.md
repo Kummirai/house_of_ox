@@ -1,0 +1,1 @@
+Next.js App Router endpoints that expose Better-Auth's built-in auth handlers plus custom email sign-up and session introspection routes.
