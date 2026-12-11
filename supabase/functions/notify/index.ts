@@ -124,6 +124,11 @@ type PushMessage = {
   badge: number;
   sound: string;
   channelId?: string;
+  // Android replaces an already-displayed notification that carries the same tag; iOS does the
+  // same with collapseId. Order milestones set both, so each new status replaces the previous
+  // one in the tray instead of stacking six notifications for one order.
+  tag?: string;
+  collapseId?: string;
   // Which app the token came from, and therefore which Expo project owns it. Used only to split
   // the batch below — it never reaches Expo.
   app?: string;
@@ -140,6 +145,8 @@ function pushBody(m: PushMessage): Record<string, unknown> {
     sound: m.sound,
   };
   if (m.channelId) body.channelId = m.channelId;
+  if (m.tag) body.tag = m.tag;
+  if (m.collapseId) body.collapseId = m.collapseId;
   return body;
 }
 
@@ -362,20 +369,29 @@ async function milestonePush(
   row: OutboundRow,
   title: string,
   body: string,
+  // Arrived and delivered open the map rather than the receipt: the live tracker is where the
+  // customer sees the rider outside and, once delivered, the rating card. The rest of the
+  // milestones keep landing on the order so the line of the day reads top to bottom.
+  screen: "order" | "tracking" = "order",
 ): Promise<Array<PushMessage>> {
   const customerId = typeof row.payload.customer_id === "string" ? row.payload.customer_id : "";
   if (!customerId) return [];
 
   const tokens = await tokensFor(["customer"], [customerId]);
+  // One tray slot per order: confirmed → ready → assigned → en route → arrived → delivered all
+  // share this key, so the latest status replaces the one before it on both platforms.
+  const key = `order-${row.order_id}`;
   return tokens.map((t) => ({
     to: t.token,
     title,
     body,
-    data: { order_id: row.order_id, screen: "order" },
+    data: { order_id: row.order_id, screen },
     badge: 1,
     sound: "default",
     app: t.app,
     channelId: t.platform === "android" ? "orders" : undefined,
+    tag: key,
+    collapseId: key,
   }));
 }
 
@@ -456,10 +472,10 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       })),
       ...customerOnes.map((entry) => ({
         to: entry.address,
-        subject: `We have your payment for ${ref}`,
+        subject: `Payment received · ${ref}`,
         html: shell(
           `Thank you · ${ref}`,
-          `Your payment of ${ZAR(facts.total)} is recorded and the kitchen has started work.`,
+          `We've received your payment of ${ZAR(facts.total)}, and our kitchen has started preparing your order. Thank you for ordering with us.`,
           [["Reference", ref], ["Amount", ZAR(facts.total)], ["Deliver to", facts.address || "pickup"]],
           `Quote ${ref} if you need to ask us anything about this order.`,
         ),
@@ -474,13 +490,18 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       to: t.token,
       title: `Payment received · ${ref}`,
       body: t.app === "customer"
-        ? `${ZAR(facts.total)} confirmed. The kitchen has started your order.`
+        ? `Thank you — your payment of ${ZAR(facts.total)} is received. We're preparing your order now.`
         : `${ZAR(facts.total)} in for ${facts.customerName}.`,
       data: { order_id: row.order_id, screen: "order" },
       badge: 1,
       sound: "default",
       app: t.app,
       channelId: t.platform === "android" ? "orders" : undefined,
+      // The customer's payment note belongs to the same order thread, so the next milestone
+      // replaces it instead of leaving a second card behind.
+      ...(t.app === "customer"
+        ? { tag: `order-${row.order_id}`, collapseId: `order-${row.order_id}` }
+        : {}),
     }));
   }
 
@@ -489,8 +510,8 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       row,
       `Confirmed · ${ticket}`,
       isDelivery(facts)
-        ? `${ZAR(facts.total)} confirmed. The kitchen is cooking now.`
-        : `${ZAR(facts.total)} confirmed. We'll ping you when it's ready to collect.`,
+        ? "Your order is confirmed. Our kitchen is preparing it now — thank you for ordering with us."
+        : "Your order is confirmed. We'll let you know when it's ready to collect — thank you for ordering with us.",
     );
   }
 
@@ -518,8 +539,8 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
         row,
         `Ready · ${ticket}`,
         isDelivery(facts)
-          ? "The kitchen has finished your order and is waiting for a rider."
-          : "Your order is ready for collection.",
+          ? "Good news — your order is ready. We're assigning a rider to bring it to you."
+          : "Good news — your order is ready for collection.",
       )),
     ];
 
@@ -543,7 +564,7 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     plan.pushes = await milestonePush(
       row,
       `Rider assigned · ${ticket}`,
-      `${who} has taken your order. You'll hear again when they leave the kitchen.`,
+      `${who} will be bringing your order. We'll let you know as soon as they set off.`,
     );
   }
 
@@ -552,7 +573,7 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     plan.pushes = await milestonePush(
       row,
       `On the way · ${ticket}`,
-      `${who} has left the kitchen with your order.`,
+      `${who} is on the way with your order. We'll let you know when they arrive.`,
     );
   }
 
@@ -562,8 +583,9 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       row,
       `Arrived · ${ticket}`,
       isDelivery(facts)
-        ? `${who} is at the delivery address. Tap to call them if they cannot get in.`
+        ? `${who} has arrived with your order. Tap to view the map or give them a call.`
         : `${who} is outside the kitchen with your order.`,
+      "tracking",
     );
   }
 
@@ -588,7 +610,7 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       subject: `Trip paid out · ${ref} — ${ZAR(earned)}`,
       html: shell(
         `Delivery complete · ${ref}`,
-        "This is what the kitchen owes you for the trip you just finished.",
+        "Thank you for completing this delivery. Here is what the kitchen owes you for the trip.",
         [
           ["Reference", ref],
           ["Delivery fee", ZAR(fee)],
@@ -616,8 +638,9 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
         row,
         `Delivered · ${ticket}`,
         isDelivery(facts)
-          ? `${facts.driverName || "Your rider"} has arrived with ${ZAR(facts.total)} worth of food.`
-          : "Your order has been handed over. Enjoy your meal.",
+          ? `${facts.driverName || "Your rider"} has delivered your order. Thank you for ordering with us — tap to rate your delivery.`
+          : "Your order has been collected. Thank you for ordering with us — tap to rate your order.",
+        "tracking",
       )),
     ];
   }
