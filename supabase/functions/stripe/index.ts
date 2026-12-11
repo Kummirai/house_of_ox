@@ -201,7 +201,7 @@ async function createIntent(request: Request): Promise<Response> {
     {
       amount: String(minor),
       currency: "zar",
-      description: `House Of Ox order ${order.payment_ref}`,
+      description: `House of Ox order ${order.payment_ref}`,
       "automatic_payment_methods[enabled]": "true",
       "metadata[order_id]": order.id,
       "metadata[payment_ref]": order.payment_ref,

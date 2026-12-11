@@ -2,7 +2,7 @@
 //
 // Drains public.outbound: Brevo for transactional email, Expo Push for devices.
 // Called two ways:
-//   1. by the pg_net trigger in migration 0015 as soon as an order event lands;
+//   1. by the pg_net trigger in migrations 0015 and 0019 as soon as an order event lands;
 //   2. by hand, or by pg_cron, to retry whatever is still pending.
 //
 // The route is intentionally unauthenticated: this function only ever sends
@@ -83,7 +83,7 @@ async function loadConfig(): Promise<Config> {
   return {
     send_enabled: row.send_enabled === true,
     kitchen_email: typeof row.kitchen_email === "string" && row.kitchen_email ? row.kitchen_email : null,
-    sender_name: typeof row.sender_name === "string" && row.sender_name ? row.sender_name : "House Of Ox",
+    sender_name: typeof row.sender_name === "string" && row.sender_name ? row.sender_name : "House of Ox",
     sender_email: typeof row.sender_email === "string" && row.sender_email ? row.sender_email : null,
   };
 }
@@ -124,33 +124,78 @@ type PushMessage = {
   badge: number;
   sound: string;
   channelId?: string;
+  // Which app the token came from, and therefore which Expo project owns it. Used only to split
+  // the batch below — it never reaches Expo.
+  app?: string;
 };
 
-// Expo accepts up to a hundred messages per request, so the whole batch goes out in
-// one call and the responses are matched back by index.
-async function sendPushes(messages: Array<PushMessage>): Promise<Array<{ ok: boolean; error?: string; token?: string }>> {
-  if (messages.length === 0) return [];
+// The wire form, with the routing label removed.
+function pushBody(m: PushMessage): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    to: m.to,
+    title: m.title,
+    body: m.body,
+    data: m.data,
+    badge: m.badge,
+    sound: m.sound,
+  };
+  if (m.channelId) body.channelId = m.channelId;
+  return body;
+}
 
+async function sendGroup(messages: Array<PushMessage>): Promise<Array<{ ok: boolean; error?: string; token?: string }>> {
   const response = await fetch(EXPO_PUSH_ENDPOINT, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(messages),
+    body: JSON.stringify(messages.map(pushBody)),
   });
 
+  type ExpoTicket =
+    | { status: string; message?: string; error?: string; details?: { error?: string } }
+    | null;
+
   const envelope = await response.json().catch(() => null) as
-    | { data?: Array<{ status: string; message?: string; error?: string } | null> }
+    | { data?: Array<ExpoTicket> | ExpoTicket }
     | null;
 
   if (!response.ok || !envelope?.data) {
-    const reason = `expo ${response.status}`;
+    const reason = `expo ${response.status} (${messages[0].app || "?"})`;
     return messages.map(() => ({ ok: false, error: reason }));
   }
 
-  return envelope.data.map((item, index) => {
-    if (item && item.status === "ok") return { ok: true, token: messages[index].to };
-    const error = (item && item.error) || "not-delivered";
-    return { ok: false, error, token: messages[index].to };
+  // Expo reports the machine-readable code in details.error; the top-level `message` is
+  // prose. Reading only `error` hid the real reason behind a generic "not-delivered", so
+  // DeviceNotRegistered was never recognised and dead tokens were never pruned.
+  const tickets = Array.isArray(envelope.data) ? envelope.data : [envelope.data];
+
+  return messages.map((message, index) => {
+    const item = tickets[index];
+    if (item && item.status === "ok") return { ok: true, token: message.to };
+    const error = item?.details?.error || item?.error || item?.message || "not-delivered";
+    return { ok: false, error, token: message.to };
   });
+}
+
+// The three apps are three separate EAS projects, and Expo rejects an entire request whose batch
+// mixes experiences with PUSH_TOO_MANY_EXPERIENCE_IDS. Events addressed to a rider and the
+// kitchen at once therefore used to deliver nothing to either, so the batch is split by owning
+// app and each group gets its own call. Expo still reports each ticket separately within one.
+async function sendPushes(messages: Array<PushMessage>): Promise<Array<{ ok: boolean; error?: string; token?: string }>> {
+  if (messages.length === 0) return [];
+
+  const groups = new Map<string, Array<PushMessage>>();
+  for (const message of messages) {
+    const key = message.app || "";
+    const group = groups.get(key);
+    if (group) group.push(message);
+    else groups.set(key, [message]);
+  }
+
+  const outcomes: Array<{ ok: boolean; error?: string; token?: string }> = [];
+  for (const group of groups.values()) {
+    outcomes.push(...(await sendGroup(group)));
+  }
+  return outcomes;
 }
 
 // A token the push service rejects for good has to go, otherwise every later event
@@ -168,20 +213,30 @@ const shortRef = (row: OutboundRow): string =>
     ? row.payload.payment_ref
     : (row.order_id || "").slice(0, 8).toUpperCase();
 
+// Same shape the apps print (0018_daily_ticket.sql): #001, restarting every 05:00.
+const ticketOf = (ticket: unknown): string | null =>
+  ticket == null ? null : `#${String(Number(ticket)).padStart(3, "0")}`;
+
 type OrderFacts = {
   ref: string;
+  // The number the kitchen, the rider and the customer all see in their app. Payment
+  // messages keep quoting `ref`, because that is the reference the cash float is keyed on.
+  ticket: string;
   total: number;
   lines: Array<{ name: string; quantity: number }>;
   address: string;
   notes: string;
   customerName: string;
   customerPhone: string;
+  // The rider's name, when the event carries one. Milestone pushes name the person heading
+  // to the customer's door rather than saying "a rider".
+  driverName: string;
   placedAt: string;
 };
 
 async function loadOrderFacts(row: OutboundRow): Promise<OrderFacts> {
   const orders = await rest<Array<Record<string, unknown>>>(
-    `orders?select=payment_ref,total,delivery_address,notes,placed_at,payment_status&id=eq.${row.order_id}`,
+    `orders?select=payment_ref,ticket,total,delivery_address,notes,placed_at,payment_status&id=eq.${row.order_id}`,
   );
   const order = orders[0] || {};
 
@@ -195,14 +250,30 @@ async function loadOrderFacts(row: OutboundRow): Promise<OrderFacts> {
     people = await rest(`profiles?select=full_name,phone&id=eq.${customerId}`);
   }
 
+  const driverId = typeof row.payload.driver_id === "string" ? row.payload.driver_id : "";
+  let driverName = "";
+  if (driverId) {
+    const riders = await rest<Array<{ full_name: string | null }>>(
+      `profiles?select=full_name&id=eq.${driverId}`,
+    );
+    driverName = String(riders[0]?.full_name || "").trim();
+  }
+
+  const ref =
+    typeof order.payment_ref === "string" && order.payment_ref ? order.payment_ref : shortRef(row);
+
   return {
-    ref: typeof order.payment_ref === "string" && order.payment_ref ? order.payment_ref : shortRef(row),
+    // A row placed before 0018 was applied has no ticket, so fall back to the reference
+    // every surface quoted until then.
+    ticket: ticketOf(order.ticket) ?? ref,
+    ref,
     total: Number(order.total ?? row.payload.total ?? 0),
     lines,
     address: String(order.delivery_address ?? ""),
     notes: String(order.notes ?? ""),
     customerName: String(people[0]?.full_name || "the customer"),
     customerPhone: String(people[0]?.phone || ""),
+    driverName,
     placedAt: String(order.placed_at ?? ""),
   };
 }
@@ -283,7 +354,36 @@ async function riderTokens(): Promise<Array<{ token: string; platform: string; a
 }
 
 
+// The six moments the customer app promises an order is moving: confirmed, ready, assigned,
+// en route, arrived, delivered. One device, the order it belongs to, and the channel that app
+// already registers — so no new channel id and no rebuilt binary. Push only: an order that fires
+// six emails is an order nobody reads.
+async function milestonePush(
+  row: OutboundRow,
+  title: string,
+  body: string,
+): Promise<Array<PushMessage>> {
+  const customerId = typeof row.payload.customer_id === "string" ? row.payload.customer_id : "";
+  if (!customerId) return [];
+
+  const tokens = await tokensFor(["customer"], [customerId]);
+  return tokens.map((t) => ({
+    to: t.token,
+    title,
+    body,
+    data: { order_id: row.order_id, screen: "order" },
+    badge: 1,
+    sound: "default",
+    app: t.app,
+    channelId: t.platform === "android" ? "orders" : undefined,
+  }));
+}
+
+// Empty for a collection order, which is how the copy below knows not to promise a doorstep.
+const isDelivery = (facts: OrderFacts): boolean => Boolean(facts.address.trim());
+
 // ------------------------------------------------------------------------ per row
+
 
 type Plan = {
   emails: Array<{ to: string; subject: string; html: string }>;
@@ -294,6 +394,8 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
   const plan: Plan = { emails: [], pushes: [] };
   const facts = row.order_id ? await loadOrderFacts(row) : null;
   const ref = facts ? facts.ref : shortRef(row);
+  // Staff and riders are addressed by the ticket; money messages still quote `ref`.
+  const ticket = facts ? facts.ticket : ref;
   const customerId = typeof row.payload.customer_id === "string" ? row.payload.customer_id : undefined;
   const driverId = typeof row.payload.driver_id === "string" ? row.payload.driver_id : undefined;
 
@@ -301,11 +403,12 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     const recipients = await emailsFor(config, {});
     plan.emails = recipients.map((entry) => ({
       to: entry.address,
-      subject: `New order ${ref} — ${ZAR(facts.total)}`,
+      subject: `New order ${ticket} — ${ZAR(facts.total)}`,
       html: shell(
-        `New order · ${ref}`,
+        `New order · ${ticket}`,
         `${facts.customerName} placed an order for ${ZAR(facts.total)} (${facts.lines.reduce((n, l) => n + l.quantity, 0)} items).`,
         [
+          ["Kitchen ticket", ticket],
           ["Reference", ref],
           ["Total", ZAR(facts.total)],
           ...facts.lines.slice(0, 12).map((l): [string, string] => [`${l.quantity} × ${l.name}`, ""]),
@@ -319,11 +422,12 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     const adminTokens = await tokensFor(["admin"], "any");
     plan.pushes = adminTokens.map((t) => ({
       to: t.token,
-      title: `New order · ${ref}`,
+      title: `New order · ${ticket}`,
       body: `${ZAR(facts.total)} · ${facts.customerName}`,
       data: { order_id: row.order_id, screen: "order" },
       badge: 1,
       sound: "default",
+      app: t.app,
       channelId: t.platform === "android" ? "orders" : undefined,
     }));
   }
@@ -375,22 +479,49 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       data: { order_id: row.order_id, screen: "order" },
       badge: 1,
       sound: "default",
+      app: t.app,
       channelId: t.platform === "android" ? "orders" : undefined,
     }));
   }
 
+  if (row.event === "order_confirmed" && facts) {
+    plan.pushes = await milestonePush(
+      row,
+      `Confirmed · ${ticket}`,
+      isDelivery(facts)
+        ? `${ZAR(facts.total)} confirmed. The kitchen is cooking now.`
+        : `${ZAR(facts.total)} confirmed. We'll ping you when it's ready to collect.`,
+    );
+  }
+
   if (row.event === "order_ready" && facts) {
     const riders = await riderTokens();
-    const jobTitle = `Ready for pickup · ${ref}`;
-    plan.pushes = riders.map((t) => ({
-      to: t.token,
-      title: jobTitle,
-      body: `${ZAR(facts.total)} · ${facts.address || "pickup"} · tap to take the job`,
-      data: { order_id: row.order_id, screen: "board" },
-      badge: 1,
-      sound: "default",
-      channelId: t.platform === "android" ? "jobs" : undefined,
-    }));
+    const jobTitle = `Ready for pickup · ${ticket}`;
+    // No money in a job alert: what a rider wins is the delivery fee plus whatever the customer
+    // tips, and both are only known after the bag is claimed. The line count and the address are
+    // what decide whether to take it.
+    const jobItems = facts.lines.reduce((n, l) => n + l.quantity, 0);
+    plan.pushes = [
+      ...riders.map((t) => ({
+        to: t.token,
+        title: jobTitle,
+        body: `${jobItems} item${jobItems === 1 ? "" : "s"} · ${facts.address || "pickup"} · tap to take the job`,
+        data: { order_id: row.order_id, screen: "board" },
+        badge: 1,
+        sound: "default",
+        app: t.app,
+        channelId: t.platform === "android" ? "jobs" : undefined,
+      })),
+      // The same moment reads two ways: a job the rider can win, and news to the customer that
+      // the bag exists. sendPushes splits them into separate Expo calls by owning app.
+      ...(await milestonePush(
+        row,
+        `Ready · ${ticket}`,
+        isDelivery(facts)
+          ? "The kitchen has finished your order and is waiting for a rider."
+          : "Your order is ready for collection.",
+      )),
+    ];
 
     const recipients = await emailsFor(config, {});
     plan.emails = recipients
@@ -405,6 +536,35 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
           "Assign a rider in the admin app, or leave it on the board for a driver to claim.",
         ),
       }));
+  }
+
+  if (row.event === "rider_assigned" && facts) {
+    const who = facts.driverName || "Your rider";
+    plan.pushes = await milestonePush(
+      row,
+      `Rider assigned · ${ticket}`,
+      `${who} has taken your order. You'll hear again when they leave the kitchen.`,
+    );
+  }
+
+  if (row.event === "rider_enroute" && facts) {
+    const who = facts.driverName || "Your rider";
+    plan.pushes = await milestonePush(
+      row,
+      `On the way · ${ticket}`,
+      `${who} has left the kitchen with your order.`,
+    );
+  }
+
+  if (row.event === "rider_arrived" && facts) {
+    const who = facts.driverName || "Your rider";
+    plan.pushes = await milestonePush(
+      row,
+      `Arrived · ${ticket}`,
+      isDelivery(facts)
+        ? `${who} is at the delivery address. Tap to call them if they cannot get in.`
+        : `${who} is outside the kitchen with your order.`,
+    );
   }
 
   if (row.event === "trip_completed" && facts) {
@@ -441,15 +601,25 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     }));
 
     const riderTokens = driverId ? await tokensFor(["driver"], [driverId]) : [];
-    plan.pushes = riderTokens.map((t) => ({
-      to: t.token,
-      title: `Trip complete · ${ref}`,
-      body: `${ZAR(earned)} earned (fee ${ZAR(fee)} + tip ${ZAR(tip)})`,
-      data: { order_id: row.order_id, screen: "earnings" },
-      badge: 1,
-      sound: "default",
-      channelId: t.platform === "android" ? "earnings" : undefined,
-    }));
+    plan.pushes = [
+      ...riderTokens.map((t) => ({
+        to: t.token,
+        title: `Trip complete · ${ref}`,
+        body: `${ZAR(earned)} earned (fee ${ZAR(fee)} + tip ${ZAR(tip)})`,
+        data: { order_id: row.order_id, screen: "earnings" },
+        badge: 1,
+        sound: "default",
+        app: t.app,
+        channelId: t.platform === "android" ? "earnings" : undefined,
+      })),
+      ...(await milestonePush(
+        row,
+        `Delivered · ${ticket}`,
+        isDelivery(facts)
+          ? `${facts.driverName || "Your rider"} has arrived with ${ZAR(facts.total)} worth of food.`
+          : "Your order has been handed over. Enjoy your meal.",
+      )),
+    ];
   }
 
   if (row.event === "order_cancelled" && facts) {
@@ -475,11 +645,12 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
       : await tokensFor(["admin"], "any");
     plan.pushes = targets.map((t) => ({
       to: t.token,
-      title: `Cancelled · ${ref}`,
-      body: t.app === "driver" ? "Your job was cancelled by the kitchen." : `${ref} was cancelled.`,
+      title: `Cancelled · ${ticket}`,
+      body: t.app === "driver" ? "Your job was cancelled by the kitchen." : `${ticket} was cancelled.`,
       data: { order_id: row.order_id, screen: "board" },
       badge: 1,
       sound: "default",
+      app: t.app,
       channelId: t.platform === "android" ? (t.app === "driver" ? "jobs" : "orders") : undefined,
     }));
   }
@@ -498,11 +669,12 @@ async function build(row: OutboundRow, config: Config): Promise<{ plan: Plan; sk
     const tokens = await tokensFor([fromKind === "driver" ? "customer" : "driver"], [to]);
     plan.pushes = tokens.map((t) => ({
       to: t.token,
-      title: `${who} · ${ref}`,
+      title: `${who} · ${ticket}`,
       body: snippet,
       data: { order_id: row.order_id, screen: "chat" },
       badge: 1,
       sound: "default",
+      app: t.app,
       channelId: t.platform === "android" ? "messages" : undefined,
     }));
   }
@@ -547,10 +719,12 @@ async function drain(limit: number): Promise<Response> {
     let patch: Record<string, unknown>;
 
     try {
-      if (!config.sender_email) {
-        throw new Error("notify_config.sender_email is empty; Brevo needs a verified sender");
-      }
-      if (!BREVO_KEY) throw new Error("BREVO_API_KEY secret is not set");
+      // Mail is optional, devices are not. Both conditions used to throw before the row was
+      // even built, so a project without a Brevo key retried every event five times, marked
+      // it failed, and never delivered the push that was queued alongside it.
+      // Held as a local rather than read off `config` inside the loop: the sender address is
+      // nullable, and a const narrowed by the check below is what proves it to the compiler.
+      const senderEmail = config.sender_email && BREVO_KEY ? config.sender_email : null;
 
       const { plan, skip } = await build(row, config);
       if (skip) {
@@ -558,24 +732,26 @@ async function drain(limit: number): Promise<Response> {
       } else {
         const errors: Array<string> = [];
 
-        for (const mail of plan.emails) {
-          try {
-            await sendEmail({
-              to: mail.to,
-              subject: mail.subject,
-              html: mail.html,
-              senderName: config.sender_name,
-              senderEmail: config.sender_email,
-              tag: row.event,
-            });
-          } catch (error) {
-            errors.push(String(error));
+        if (senderEmail) {
+          for (const mail of plan.emails) {
+            try {
+              await sendEmail({
+                to: mail.to,
+                subject: mail.subject,
+                html: mail.html,
+                senderName: config.sender_name,
+                senderEmail,
+                tag: row.event,
+              });
+            } catch (error) {
+              errors.push(String(error));
+            }
           }
         }
 
         const dead: Array<string> = [];
         if (plan.pushes.length > 0) {
-          // A single batched call: Expo reports each ticket separately.
+          // One call per owning app; Expo reports each ticket separately within them.
           const outcomes = await sendPushes(plan.pushes);
           outcomes.forEach((outcome) => {
             if (!outcome.ok) {
