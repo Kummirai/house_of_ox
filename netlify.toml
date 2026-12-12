@@ -1,0 +1,10 @@
+[build]
+  publish = "website"
+  command = ""
+
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "no-store, max-age=0"
+    Content-Type = "application/json"
