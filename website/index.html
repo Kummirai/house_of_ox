@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>House of Ox — Download the Apps</title>
+  <meta name="description" content="Download the House of Ox customer, driver, and admin apps. Order food, manage deliveries, and run your kitchen." />
+  <link rel="icon" href="./assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0a0a;--card:#151515;--line:#2a2a2a;--text:#f5f2eb;--muted:#b7b1a6;--gold:#FBBF24;--green:#72bf00}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+    .nav{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.86);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}
+    .brand img{width:40px;height:40px;border-radius:12px;object-fit:cover;border:1px solid #333}
+    .brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+    .nav-links{display:flex;gap:22px;align-items:center;color:var(--muted);font-size:14px;font-weight:600}
+    .nav-links a:hover{color:var(--text)}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid transparent;transition:.18s transform,.18s background,.18s border-color}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-gold{background:var(--gold);color:#111}.btn-gold:hover{background:#ffc84a}
+    .btn-ghost{border-color:#3a3a3a;color:var(--text);background:transparent}.btn-ghost:hover{border-color:#666;background:#161616}
+    .hero{padding:72px 0 40px}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
+    .eyebrow::before{content:"";width:28px;height:2px;background:var(--gold);border-radius:2px}
+    h1{font-size:clamp(40px,6vw,76px);line-height:.95;letter-spacing:-.04em;margin:0 0 20px;font-weight:800;max-width:760px}
+    h1 .gold{color:var(--gold)}
+    .lead{font-size:18px;color:var(--muted);max-width:620px;margin:0 0 28px}
+    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+    .meta{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+    .meta span{display:flex;align-items:center;gap:8px}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(114,191,0,.12)}
+    .hero-card{background:linear-gradient(180deg,#1a1a1a,#111);border:1px solid #2a2a2a;border-radius:32px;padding:28px;position:relative;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+    .hero-card::before{content:"";position:absolute;inset:-20% auto auto -10%;width:260px;height:260px;background:radial-gradient(circle,rgba(251,191,36,.28),transparent 68%);pointer-events:none}
+    .phone-mock{position:absolute;top:28px;right:28px;width:min(260px,48%);aspect-ratio:9/19;border-radius:36px;background:#000;border:6px solid #2b2b2b;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+    .phone-mock .notch{width:42%;height:22px;background:#1d1d1d;border-radius:0 0 14px 14px;margin:-18px auto 0}
+    .phone-mock .logo{width:72px;height:72px;border-radius:20px;margin:28px auto 16px;display:block}
+    .phone-mock .name{text-align:center;font-weight:800;font-size:22px;letter-spacing:-.02em}
+    .phone-mock .tag{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-top:6px}
+    .phone-mock .pill{margin-top:auto;background:#1c1c1c;border:1px solid #333;border-radius:16px;padding:14px;font-size:12px;color:var(--muted)}
+    .phone-mock .pill strong{display:block;color:var(--gold);font-size:13px;margin-bottom:4px}
+    .stat-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+    .stat{padding-right:18px;border-right:1px solid #333}.stat:last-child{border-right:0;padding-right:0}
+    .stat b{display:block;font-size:22px;color:var(--text)} .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .section{padding:56px 0}
+    .section-head{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:28px;flex-wrap:wrap}
+    .section-head h2{font-size:clamp(28px,4vw,44px);margin:0;letter-spacing:-.03em;line-height:1.05}
+    .section-head p{margin:0;color:var(--muted);max-width:560px}
+    .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .app-card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;display:flex;flex-direction:column;min-height:100%}
+    .app-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+    .app-icon{width:58px;height:58px;border-radius:18px;background:#1f1f1f;border:1px solid #333;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+    .badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#111;background:var(--gold);padding:7px 10px;border-radius:999px;white-space:nowrap}
+    .app-card h3{margin:0 0 8px;font-size:28px;letter-spacing:-.02em}
+    .app-card .desc{color:var(--muted);margin:0 0 18px;font-size:15px;min-height:48px}
+    .features{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+    .features li{display:flex;gap:10px;color:#d8d2c8;font-size:14px}
+    .features li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:8px;flex:0 0 auto}
+    .app-meta{margin-top:auto;padding-top:18px;border-top:1px solid #2a2a2a;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .ver{font-size:13px;color:var(--muted)} .ver strong{color:var(--text)}
+    .notes{background:#101010;border:1px solid #232323;border-radius:28px;padding:28px}
+    .notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .notes h3{margin:0 0 10px;font-size:20px} .notes p,.notes li{color:var(--muted);font-size:14px}
+    .notes ol{margin:0;padding-left:18px;display:grid;gap:8px}
+    .notes code{background:#1b1b1b;padding:2px 7px;border-radius:6px;color:#f0d58a;font-size:12px}
+    .footer{padding:28px 0 48px;color:#8f8a81;font-size:13px;border-top:1px solid #1f1f1f;margin-top:24px}
+    .footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+    @media (max-width: 980px){.hero-grid{grid-template-columns:1fr}.hero-card{min-height:360px}.apps{grid-template-columns:1fr}.notes-grid{grid-template-columns:1fr}}
+    @media (max-width: 640px){.nav-links .hide-sm{display:none}.hero{padding-top:40px}.phone-mock{position:relative;right:auto;top:auto;width:220px;margin:0 auto 20px}.hero-card{padding-top:18px}.stat{border-right:0;padding-right:0}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#"><img src="./assets/logo.png" alt="House of Ox logo" /><div>House of Ox<small>Food delivery platform</small></div></a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#apps">Apps</a>
+        <a class="hide-sm" href="#releases">Releases</a>
+        <a class="btn btn-gold" href="#apps">Download</a>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">On the go</div>
+          <h1>Good food, <span class="gold">delivered right.</span></h1>
+          <p class="lead">House of Ox brings customers, riders, and kitchen operations into one fast delivery platform. Download the app for your role and get started.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#apps"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Get the apps</a>
+            <a class="btn btn-ghost" href="https://github.com/kummiraifoods-team/kapuka_food/releases/latest" target="_blank" rel="noopener">View GitHub releases</a>
+          </div>
+          <div class="meta">
+            <span><span class="dot"></span>Android APKs</span>
+            <span>Built with Expo</span>
+            <span>In-app update alerts</span>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="phone-mock">
+            <div class="notch"></div>
+            <div><img class="logo" src="./assets/logo.png" alt="" /><div class="name">House of Ox</div><div class="tag">On the Go</div></div>
+            <div class="pill"><strong>Order tracking</strong>Real-time status from kitchen to your door.</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><b>3</b><span>Apps</span></div>
+            <div class="stat"><b>Live</b><span>Order status</span></div>
+            <div class="stat"><b>OTA</b><span>Updates</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apps">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="eyebrow">Downloads</div><h2>One platform, three apps.</h2></div>
+          <p>Each app is built for a specific role. Install the one you need. New APKs are published on GitHub Releases and the apps also notify users when an update is available.</p>
+        </div>
+        <div class="apps">
+          <article class="app-card">
+            <div class="app-top"><div class="app-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7V6a4 4 0 1 1 8 0v1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 7h13l-1 13H4.5l-1-13Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 11c0 1.657 1.343 3 3 3s3-1.343 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><span class="badge">Customer</span></div>
+            <h3>Order food</h3>
+            <p class="desc">Browse the menu, place orders, and track delivery from kitchen to doorstep.</p>
+            <ul class="features"><li>Browse menu and manage cart</li><li>Secure checkout and order history</li><li>Real-time delivery tracking</li></ul>
+            <div class="app-meta"><div class="ver">Version <strong id="v-customer">1.0.0</strong> · Android</div><a class="btn btn-gold" id="dl-customer" href="https://github.com/kummiraifoods-team/kapuka_food/releases/latest/download/house-of-ox-customer.apk">Download APK</a></div>
+          </article>
+          <article class="app-card">
+            <div class="app-top"><div class="app-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><span class="badge">Driver</span></div>
+            <h3>Deliver orders</h3>
+            <p class="desc">Accept delivery requests, navigate to customers, and keep orders moving.</p>
+            <ul class="features"><li>Receive and accept order requests</li><li>Navigation and pickup details</li><li>Update status from pickup to delivered</li></ul>
+            <div class="app-meta"><div class="ver">Version <strong id="v-driver">1.0.0</strong> · Android</div><a class="btn btn-gold" id="dl-driver" href="https://github.com/kummiraifoods-team/kapuka_food/releases/latest/download/house-of-ox-driver.apk">Download APK</a></div>
+          </article>
+          <article class="app-card">
+            <div class="app-top"><div class="app-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v4H4V5Zm1 4v10h14V9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 13h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><span class="badge">Admin</span></div>
+            <h3>Run operations</h3>
+            <p class="desc">Manage the menu, orders, riders, and store settings from one dashboard.</p>
+            <ul class="features"><li>Live order board and status control</li><li>Menu, pricing, and store settings</li><li>Riders, customers, and reports</li></ul>
+            <div class="app-meta"><div class="ver">Version <strong id="v-admin">1.0.0</strong> · Android</div><a class="btn btn-gold" id="dl-admin" href="https://github.com/kummiraifoods-team/kapuka_food/releases/latest/download/house-of-ox-admin.apk">Download APK</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="releases">
+      <div class="wrap">
+        <div class="notes">
+          <div class="section-head" style="margin-bottom:18px"><div><div class="eyebrow">Release & hosting</div><h2 style="font-size:34px">Built for GitHub Releases.</h2></div></div>
+          <div class="notes-grid">
+            <div>
+              <h3>How updates work</h3>
+              <ol>
+                <li>Build production APKs with EAS for each app.</li>
+                <li>Create a GitHub Release (tag e.g. <code>v1.0.0</code>) and upload the APK assets.</li>
+                <li>Update <code>website/version.json</code> with the new version, notes, and APK URLs.</li>
+                <li>Apps check the manifest on launch and prompt users to download the new APK.</li>
+              </ol>
+            </div>
+            <div>
+              <h3>Expected APK asset names</h3>
+              <p>Use these filenames in the GitHub Release so the download links stay stable:</p>
+              <ul class="features" style="margin-top:10px"><li><code>house-of-ox-customer.apk</code></li><li><code>house-of-ox-driver.apk</code></li><li><code>house-of-ox-admin.apk</code></li></ul>
+              <p style="margin-top:14px">Host this <code>/website</code> folder with GitHub Pages (source: main branch, <code>/website</code>) to serve the site and the version manifest.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><div>© <span id="year"></span> House of Ox. All rights reserved.</div><div>Need help? Contact the House of Ox team.</div></div></footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    async function loadManifest() {
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const m = await res.json();
+        for (const key of ['customer','driver','admin']) {
+          const info = m[key]; if (!info) continue;
+          const v = document.getElementById('v-' + key);
+          const a = document.getElementById('dl-' + key);
+          if (v && info.latestVersion) v.textContent = info.latestVersion;
+          if (a && info.apkUrl) a.href = info.apkUrl;
+        }
+      } catch (_) {}
+    }
+    loadManifest();
+  </script>
+</body>
+</html>
