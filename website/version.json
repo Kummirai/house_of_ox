@@ -4,7 +4,7 @@
     "package": "com.kummiraifoodsteam.kummiraifood",
     "latestVersion": "1.0.0",
     "minSupportedVersion": "1.0.0",
-    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/latest/download/house-of-ox-customer.apk",
+    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.0/house-of-ox-customer.apk",
     "releaseNotes": "• Initial public release of House of Ox\n• Browse the menu, save favorites, and build your cart\n• Checkout with your delivery address and payment method\n• Track orders live from confirmation to delivery\n• Chat with your rider and receive order updates",
     "forceUpdate": false
   },
@@ -13,7 +13,7 @@
     "package": "com.kummiraifoodsteam.kapukadriver",
     "latestVersion": "1.0.0",
     "minSupportedVersion": "1.0.0",
-    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/latest/download/house-of-ox-driver.apk",
+    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/download/driver-v1.0.0/house-of-ox-driver.apk",
     "releaseNotes": "• Initial public release of House of Ox Driver\n• Sign in and receive new delivery requests\n• Accept orders and view pickup and drop-off details\n• Update delivery progress from pickup to delivered\n• Chat with customers and receive push alerts",
     "forceUpdate": false
   },
@@ -22,7 +22,7 @@
     "package": "com.kummiraifoodsteam.kapukaadmin",
     "latestVersion": "1.0.0",
     "minSupportedVersion": "1.0.0",
-    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/latest/download/house-of-ox-admin.apk",
+    "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/download/admin-v1.0.0/house-of-ox-admin.apk",
     "releaseNotes": "• Initial public release of House of Ox Admin\n• Secure admin dashboard for daily operations\n• Manage menu items, categories, and store settings\n• Track and update live customer orders\n• Manage riders and monitor order activity",
     "forceUpdate": false
   }
