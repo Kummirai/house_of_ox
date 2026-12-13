@@ -17,11 +17,13 @@ Static marketing/download site for the House of Ox apps.
    - `cd customer && npm run build:production`
    - `cd driver && npm run build:production`
    - `cd admin && npm run build:production`
-3. Create a GitHub Release (e.g. tag `v1.0.1`) and upload APK assets named:
-   - `house-of-ox-customer.apk`
-   - `house-of-ox-driver.apk`
-   - `house-of-ox-admin.apk`
-4. Update `website/version.json` with the new versions, release notes, and APK URLs.
+3. Create a GitHub Release **per app** using namespaced tags, and upload each APK asset named:
+   - tag `customer-v1.0.0` -> `house-of-ox-customer.apk`
+   - tag `driver-v1.0.0` -> `house-of-ox-driver.apk`
+   - tag `admin-v1.0.0` -> `house-of-ox-admin.apk`
+4. Update `website/version.json` with the new versions, release notes, and **tag-specific** APK URLs using the pattern:
+   `https://github.com/Kummirai/house_of_ox/releases/download/<app-tag>/<asset>.apk`
+   Do **not** use `releases/latest`, since each app has its own namespaced release.
 5. Commit and push. The website and in-app update checks will point to the new release.
 
 ## In-app update checks
