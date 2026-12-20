@@ -21,6 +21,8 @@ Static marketing/download site for the House of Ox apps.
    - tag `customer-v1.0.0` -> `house-of-ox-customer.apk`
    - tag `driver-v1.0.0` -> `house-of-ox-driver.apk`
    - tag `admin-v1.0.0` -> `house-of-ox-admin.apk`
+   `customer-v1.0.1` was uploaded as `customer-v1.0.1.apk` instead, so its URL uses that name —
+   the asset name is part of the link, and a guess returns 404.
 4. Update `website/version.json` with the new versions, release notes, and **tag-specific** APK URLs using the pattern:
    `https://github.com/Kummirai/house_of_ox/releases/download/<app-tag>/<asset>.apk`
    Do **not** use `releases/latest`, since each app has its own namespaced release.
@@ -28,3 +30,6 @@ Static marketing/download site for the House of Ox apps.
 
 ## In-app update checks
 Each app reads `website/version.json` on launch (via the hosted Pages URL in `src/services/app-version.ts`) and shows an update prompt when a newer version is available.
+That URL is `https://kummirai.github.io/house_of_ox/version.json`, which only answers once Pages is
+enabled for this repository with `/website` as the source. Until then every app fails the fetch
+silently and no prompt appears, and the site itself is unreachable.

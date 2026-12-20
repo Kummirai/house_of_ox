@@ -1,0 +1,13 @@
+# The three apps are separate repositories with their own remotes. Listed here so a wide
+# `git add` at the root can never fold an entire app into this repo.
+/admin/
+/customer/
+/driver/
+
+# Generated dish-art intermediates and headless-browser captures. Neither is a deliverable.
+/vibe_images/
+/.shots/
+
+node_modules/
+.DS_Store
+Thumbs.db
