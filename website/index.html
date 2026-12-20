@@ -260,7 +260,10 @@
       /* The plate takes the whole column at 390px — 342 after the wrap's padding — because capped at 300 the
          hero read as a thumbnail between the bar and the headline. The tag sits inside its top edge, so the
          larger box needs no clearance from the bar above. */
-      .hero{padding:14px 0 60px}.hero-grid{gap:44px}.hero-plate{max-width:342px}
+      .hero{padding:14px 0 60px}.hero-grid{gap:44px}
+      /* The bar is an 80px row starting 14px into the hero, so its box ends exactly where the plate began —
+         the only gap was the empty space around the centred brand tile. 26px makes it a real margin. */
+      .hero-plate{max-width:342px;margin-top:26px}
       /* The wings fill 96% of their frame but only 84% of its height, so even a full-width square reads
          short. The art bleeds past the column and the hero clips it: 40px more food, same subject size.
          max-width:none undoes the global img clamp, flex:0 0 auto stops the line shrinking it back. */
