@@ -38,7 +38,9 @@
     .nav-inner{display:flex;align-items:center;justify-content:space-between;min-height:80px;gap:16px}
     .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
     /* The launcher art at its real shape — square silver engraving on black, so it stays a rounded tile
-       with its own ground instead of a cropped circle. */
+       with its own ground instead of a cropped circle. brand-seal.png is the same artwork cropped to the
+       badge: the 512 master carries 17% black margin, which made the wordmark land at ~32px inside a 48px
+       tile, so the tile grew without the art. */
     .brand img{width:48px;height:48px;border-radius:15px;object-fit:contain;background:#000;border:1px solid rgba(20,18,15,.16);box-shadow:0 12px 24px rgba(20,18,15,.16)}
     .brand small{display:block;font-size:11px;color:var(--ink-muted);font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
     .nav-links{display:flex;gap:22px;align-items:center;color:var(--ink-muted);font-size:14px;font-weight:600}
@@ -76,19 +78,19 @@
        the same reason the menu tiles sit on porcelain — the glow gives the darks something to read against. */
     .hero-plate::before{content:"";position:absolute;width:min(540px,86%);aspect-ratio:1;border-radius:50%;
       background:radial-gradient(circle,rgba(251,191,36,.55),rgba(251,191,36,.16) 56%,transparent 74%);pointer-events:none}
-    .hero-art{position:relative;width:min(520px,100%);filter:drop-shadow(0 26px 40px rgba(20,18,15,.26))}
-    /* The chips stay dark on the light ground, so their own text can no longer inherit the hero ink. */
-    .chip{position:absolute;background:rgba(10,10,10,.94);border:1px solid #2a2a2a;border-radius:18px;padding:12px 16px;box-shadow:0 14px 30px rgba(20,18,15,.18)}
-    .chip b{display:block;font-size:17px;letter-spacing:-.02em;color:var(--text)}
-    .chip span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-    .chip-a{top:8px;left:0}.chip-b{bottom:26px;right:0}
-    .chip-a b{color:var(--gold)}
-    /* The whole seal, at a size where the wordmark still resolves. Under roughly 90px "HOUSE OF OX /
-       ON THE GO / Perfect Plates" collapses into texture, which is why it gets its own tile here
-       rather than only the 48px mark in the bar above. */
-    .hero-stamp{position:absolute;left:0;bottom:0;width:108px;height:108px;border-radius:28px;background:#000;
-      border:1px solid rgba(74,50,8,.55);box-shadow:0 20px 38px rgba(20,18,15,.24);overflow:hidden}
-    .hero-stamp img{width:100%;height:100%;object-fit:contain}
+    /* height:auto is not decoration: the width/height attributes on the img act as a CSS height of
+       600px, so without it the plate is stretched to 342x600 on a phone and 520x600 here. */
+    .hero-art{position:relative;width:min(520px,100%);height:auto;filter:drop-shadow(0 26px 40px rgba(20,18,15,.26))}
+    /* One tag, for the dish actually in the photograph, with no plate of its own: ink on the porcelain
+       ground is 16.88:1 and the amber label 10.83:1, both AAA. Where the glyphs graze the glaze the raw
+       ratio falls to 1.25:1, so the porcelain halo behind them carries it — the glow is 13.47:1 against
+       the dark wings, which is why the tag sits on the empty top-left of the frame rather than mid-pile. */
+    .hero-tag{position:absolute;left:0;top:0}
+    .hero-tag b{display:block;font-size:34px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--ink);
+      text-shadow:0 0 3px rgba(247,243,234,.98),0 0 12px rgba(247,243,234,.95),0 1px 0 rgba(247,243,234,.75)}
+    .hero-tag span{display:block;margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--gold-dark);
+      text-shadow:0 0 3px rgba(247,243,234,.98),0 0 11px rgba(247,243,234,.92)}
     .stat-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
     .stat{padding-right:18px;border-right:1px solid rgba(20,18,15,.16)}.stat:last-child{border-right:0;padding-right:0}
     .stat b{display:block;font-size:22px;color:var(--ink)} .stat span{font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em}
@@ -202,7 +204,9 @@
     .cta-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
     .cta-note{font-size:13px;color:var(--muted)}
     .cta-note strong{color:var(--text)}
-    .staff{margin-top:22px}
+    /* The staff builds sit in their own band under a rule, so a diner reading top to bottom cannot
+       mistake an internal tool for something they should install. */
+    .section-staff{border-top:1px solid #242424;padding:34px 0 56px}
     .staff-head{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
     .staff-head::after{content:"";flex:1;height:1px;background:#242424}
     .apps{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -244,9 +248,20 @@
     .footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #1a1a1a}
 
     @media (max-width:1080px){.dishes{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:1fr 1fr}.app-feature{grid-template-columns:250px 1fr;gap:26px;padding:28px}}
-    @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-plate{min-height:320px;order:-1}.sign-grid{grid-template-columns:1fr}.apps{grid-template-columns:1fr}.notes-grid{grid-template-columns:1fr}}
+    @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-plate{min-height:0;order:-1;max-width:440px;margin:0 auto}.sign-grid{grid-template-columns:1fr}.apps{grid-template-columns:1fr}.notes-grid{grid-template-columns:1fr}}
     @media (max-width:760px){.dishes{grid-template-columns:1fr 1fr;gap:40px 14px}.cats{grid-template-columns:1fr 1fr;gap:36px 14px}}
-    @media (max-width:640px){.nav-links .hide-sm{display:none}.brand small{display:none}.hero{padding-top:6px}.steps{grid-template-columns:1fr}.stat{border-right:0;padding-right:0}.chip-b{bottom:0}.hero-stamp{width:86px;height:86px;border-radius:23px}.app-feature{grid-template-columns:1fr;padding:24px}.app-feature-art{align-items:flex-start}.app-feature .features{grid-template-columns:1fr}.sign-art{aspect-ratio:16/10}}
+    @media (max-width:640px){.nav-links .hide-sm{display:none}.brand small{display:none}.brand img{width:58px;height:58px;border-radius:18px}.hero{padding-top:6px}.steps{grid-template-columns:1fr}
+      /* Three loose flex facts wrap into two ragged lines at 390px and the counts fall in right under them.
+         Two columns for the facts, an even three for the counts, and a rule between the two groups. */
+      .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.meta span:last-child{grid-column:1/-1}
+      .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:18px;padding-top:16px;border-top:1px solid rgba(20,18,15,.12)}
+      .stat{padding:0 12px;border-right:1px solid rgba(20,18,15,.16)}.stat:first-child{padding-left:0}.stat:last-child{border-right:0;padding-right:0}
+      .stat b{font-size:20px}
+      /* The plate keeps the copy company on a phone rather than filling the screen, and the tag sits inside
+         its top edge, so nothing needs clearing with the bar above. */
+      .hero-plate{max-width:300px}
+      .hero-tag{left:2px;top:4px}.hero-tag b{font-size:30px}.lead{font-size:16px;margin-bottom:20px}
+      .app-feature{grid-template-columns:1fr;padding:24px}.app-feature-art{align-items:flex-start}.app-feature .features{grid-template-columns:1fr}.sign-art{aspect-ratio:16/10}}
     /* One column gives the plate the full width, which turns a side dish into a dinner tray, so the tile
        keeps a fixed box and the row gap still clears its bleed. A photograph gets the wider one: with no
        disc behind it the plate in the shot is the whole tile, and 162px of it on a 310px card reads as a
@@ -261,11 +276,11 @@
     <section class="hero">
       <nav class="nav">
         <div class="wrap nav-inner">
-          <a class="brand" href="#top"><img src="./assets/app-logo.png" alt="House of Ox seal: a braaied ox head above the words House of Ox, On the Go, Perfect Plates" width="512" height="512" /><div>House of Ox<small>Braai, kotas &amp; pot plates</small></div></a>
+          <a class="brand" href="#top"><img src="./assets/brand-seal.png" alt="House of Ox seal: a braaied ox head above the words House of Ox, On the Go, Perfect Plates" width="256" height="256" /><div>House of Ox<small>Braai, kotas &amp; pot plates</small></div></a>
           <div class="nav-links">
             <a class="hide-sm" href="#menu">Menu</a>
             <a class="hide-sm" href="#how">How it works</a>
-            <a class="btn btn-gold btn-sm" href="#apps">Get the app</a>
+            <a class="btn btn-gold btn-sm" data-dl="customer" href="https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.1/customer-v1.0.1.apk">Get the app</a>
           </div>
         </div>
       </nav>
@@ -275,7 +290,7 @@
           <h1>Good food, <span class="gold">delivered right.</span></h1>
           <p class="lead">Braaied meat, loaded kotas, wings off the grill and pot plates with rice. Twenty-six dishes, one app, and a rider you can watch coming.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#apps"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Get the app</a>
+            <a class="btn btn-gold" data-dl="customer" href="https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.1/customer-v1.0.1.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Get the app</a>
             <a class="btn btn-ghost" href="#menu">See the menu</a>
           </div>
           <div class="meta">
@@ -291,9 +306,7 @@
         </div>
         <div class="hero-plate">
           <img class="hero-art" src="./assets/dish/dish-wings.png" alt="A pile of grilled honey-glazed wings with peppers and spring onion" width="600" height="600" />
-          <div class="chip chip-a"><b>R45</b><span>6 piece wings</span></div>
-          <div class="chip chip-b"><b>Fully loaded</b><span>signature kota · R65</span></div>
-          <div class="hero-stamp"><img src="./assets/app-logo.png" alt="House of Ox — On the Go, Perfect Plates" width="512" height="512" /></div>
+          <div class="hero-tag"><b>R45</b><span>6 piece wings</span></div>
         </div>
       </div>
     </section>
@@ -474,32 +487,35 @@
               <li>History, favourites and one-tap reorder</li>
             </ul>
             <div class="cta-row">
-              <a class="btn btn-gold" id="dl-customer" href="https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.1/customer-v1.0.1.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the APK</a>
+              <a class="btn btn-gold" data-dl="customer" href="https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.1/customer-v1.0.1.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the APK</a>
               <div class="cta-note">Version <strong id="v-customer">1.0.1</strong> · Android · free</div>
             </div>
           </div>
         </article>
 
-        <div class="staff">
-          <div class="staff-head">For our own team</div>
-          <div class="apps">
-            <article class="app-card">
-              <div class="app-icon"><img src="./assets/app-logo.png" alt="" width="512" height="512" loading="lazy" /></div>
-              <div class="app-body">
-                <div class="app-top"><h3>Driver</h3><span class="badge">Staff only</span></div>
-                <p class="desc">For our riders: pick up a run, navigate to the door, and move the order from pickup to delivered.</p>
-                <div class="app-meta"><div class="ver">Version <strong id="v-driver">1.0.0</strong> · Android</div><a class="btn btn-gold btn-sm" id="dl-driver" href="https://github.com/Kummirai/house_of_ox/releases/download/driver-v1.0.0/house-of-ox-driver.apk">Download APK</a></div>
-              </div>
-            </article>
-            <article class="app-card">
-              <div class="app-icon"><img src="./assets/app-logo.png" alt="" width="512" height="512" loading="lazy" /></div>
-              <div class="app-body">
-                <div class="app-top"><h3>Admin</h3><span class="badge">Staff only</span></div>
-                <p class="desc">For the kitchen: the live order board, menu and pricing, riders and reports. Not an ordering app.</p>
-                <div class="app-meta"><div class="ver">Version <strong id="v-admin">1.0.0</strong> · Android</div><a class="btn btn-gold btn-sm" id="dl-admin" href="https://github.com/Kummirai/house_of_ox/releases/download/admin-v1.0.0/house-of-ox-admin.apk">Download APK</a></div>
-              </div>
-            </article>
-          </div>
+      </div>
+    </section>
+
+    <section class="section section-staff" id="staff" aria-labelledby="staff-h">
+      <div class="wrap">
+        <div class="staff-head" id="staff-h">For our own team</div>
+        <div class="apps">
+          <article class="app-card">
+            <div class="app-icon"><img src="./assets/app-logo.png" alt="" width="512" height="512" loading="lazy" /></div>
+            <div class="app-body">
+              <div class="app-top"><h3>Driver</h3><span class="badge">Staff only</span></div>
+              <p class="desc">For our riders: pick up a run, navigate to the door, and move the order from pickup to delivered.</p>
+              <div class="app-meta"><div class="ver">Version <strong id="v-driver">1.0.0</strong> · Android</div><a class="btn btn-gold btn-sm" data-dl="driver" href="https://github.com/Kummirai/house_of_ox/releases/download/driver-v1.0.0/house-of-ox-driver.apk">Download APK</a></div>
+            </div>
+          </article>
+          <article class="app-card">
+            <div class="app-icon"><img src="./assets/app-logo.png" alt="" width="512" height="512" loading="lazy" /></div>
+            <div class="app-body">
+              <div class="app-top"><h3>Admin</h3><span class="badge">Staff only</span></div>
+              <p class="desc">For the kitchen: the live order board, menu and pricing, riders and reports. Not an ordering app.</p>
+              <div class="app-meta"><div class="ver">Version <strong id="v-admin">1.0.0</strong> · Android</div><a class="btn btn-gold btn-sm" data-dl="admin" href="https://github.com/Kummirai/house_of_ox/releases/download/admin-v1.0.0/house-of-ox-admin.apk">Download APK</a></div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -554,9 +570,12 @@
         for (const key of ['customer','driver','admin']) {
           const info = m[key]; if (!info) continue;
           const v = document.getElementById('v-' + key);
-          const a = document.getElementById('dl-' + key);
           if (v && info.latestVersion) v.textContent = info.latestVersion;
-          if (a && info.apkUrl) a.href = info.apkUrl;
+          // Several buttons point at one app — the bar, the hero and the download card — so every
+          // element carrying the marker moves to the manifest URL, not just the one in the section.
+          if (info.apkUrl) {
+            for (const a of document.querySelectorAll('[data-dl="' + key + '"]')) a.href = info.apkUrl;
+          }
         }
       } catch (_) {}
     }
