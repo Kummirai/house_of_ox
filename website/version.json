@@ -2,7 +2,7 @@
   "customer": {
     "name": "House of Ox",
     "package": "com.kummiraifoodsteam.kummiraifood",
-    "latestVersion": "1.0.0",
+    "latestVersion": "1.0.1",
     "minSupportedVersion": "1.0.0",
     "apkUrl": "https://github.com/Kummirai/house_of_ox/releases/download/customer-v1.0.0/house-of-ox-customer.apk",
     "releaseNotes": "• Initial public release of House of Ox\n• Browse the menu, save favorites, and build your cart\n• Checkout with your delivery address and payment method\n• Track orders live from confirmation to delivery\n• Chat with your rider and receive order updates",
